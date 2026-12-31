@@ -3360,29 +3360,47 @@ showBlockedWordsModal() {
             });
         }
         setupUI() {
-            const checkForNavBar = setInterval(() => {
+            const insertNavItem = () => {
                 const navBar = document.querySelector('.setting-tab .nav-bar.liteloader');
-                if (navBar) {
-                    clearInterval(checkForNavBar);
-                    const navItem = document.createElement('div');
-                    navItem.setAttribute('data-v-282aeb44', '');
+                if (!navBar) return false;
+                if (navBar.querySelector('.nav-item[data-slug="word-blocker"]')) return true;
+
+                const iconSvg = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z" /></svg>`;
+                const template = document.querySelector('.setting-tab .nav-item');
+
+                let navItem;
+                if (template) {
+                    // 克隆当前版本 QQ 的原生 .nav-item，自动继承最新的 Vue scoped data-v-* 样式
+                    navItem = template.cloneNode(true);
+                    navItem.classList.remove('nav-item-active');
+                    navItem.setAttribute('data-slug', 'word-blocker');
+                    const iconEl = navItem.querySelector('.q-icon');
+                    if (iconEl) iconEl.innerHTML = iconSvg;
+                    const nameEl = navItem.querySelector('.name');
+                    if (nameEl) nameEl.textContent = '屏蔽词设置';
+                } else {
+                    navItem = document.createElement('div');
                     navItem.className = 'nav-item';
                     navItem.setAttribute('bf-list-item', '');
                     navItem.setAttribute('tabindex', '-1');
                     navItem.setAttribute('bf-label-inner', 'true');
                     navItem.setAttribute('data-slug', 'word-blocker');
-                    navItem.innerHTML = `
-                            <i data-v-357b03a8="" data-v-282aeb44="" class="q-svg-icon q-icon icon vue-component" style="width: 20px; height: 20px; --340fd034: inherit;">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z" />
-                                </svg>
-                            </i>
-                            <div data-v-282aeb44="" class="name">屏蔽词设置</div>
-                        `;
-                    navItem.addEventListener('click', () => this.showBlockedWordsModal());
-                    navBar.appendChild(navItem);
+                    navItem.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;cursor:pointer;';
+                    navItem.innerHTML = `<i class="q-svg-icon q-icon icon" style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${iconSvg}</i><div class="name">屏蔽词设置</div>`;
                 }
-            }, 1000);
+
+                navItem.addEventListener('click', () => this.showBlockedWordsModal());
+                navBar.appendChild(navItem);
+                return true;
+            };
+
+            if (!insertNavItem()) {
+                const checkForNavBar = setInterval(() => {
+                    if (insertNavItem()) {
+                        clearInterval(checkForNavBar);
+                    }
+                }, 1000);
+            }
 
             // 添加主题变量初始化
             this.initThemeVariables();
